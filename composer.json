@@ -1,39 +1,47 @@
 {
     "name": "atendwa/filament-workspace-avatars",
-    "description": "This is my package filament-workspace-avatars",
+    "description": "Shows the Google Workspace photo of each user in your Filament panel, without slowing down the page.",
+    "type": "library",
     "keywords": [
-        "atendwa",
         "laravel",
-        "filament-workspace-avatars"
+        "filament",
+        "filament-plugin",
+        "avatar",
+        "google-workspace",
+        "google-directory",
+        "profile-photo"
     ],
     "homepage": "https://github.com/atendwa/filament-workspace-avatars",
     "license": "MIT",
     "authors": [
         {
-            "name": "atendwa",
-            "email": "atendwa@gmail.com",
-            "role": "Developer"
+            "name": "Anthony Tendwa",
+            "homepage": "https://github.com/atendwa"
         }
     ],
     "require": {
-        "php": "^8.2",
-        "atendwa/support": "^1.0",
-        "google/apiclient": "^2.18",
-        "illuminate/contracts": "^10.0||^11.0||^12.0",
-        "spatie/laravel-package-tools": "^1.16"
+        "php": "^8.3",
+        "ext-fileinfo": "*",
+        "ext-openssl": "*",
+        "filament/filament": "^5.12.1",
+        "illuminate/console": "^12.20|^13.0",
+        "illuminate/http": "^12.20|^13.0",
+        "illuminate/support": "^12.20|^13.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.14",
-        "nunomaduro/collision": "^8.1.1||^7.10.0",
-        "larastan/larastan": "^2.9||^3.0",
-        "orchestra/testbench": "^10.0.0||^9.0.0||^8.22.0",
-        "pestphp/pest": "^3.0",
-        "pestphp/pest-plugin-arch": "^3.0",
-        "pestphp/pest-plugin-laravel": "^3.0",
-        "phpstan/extension-installer": "^1.3||^2.0",
-        "phpstan/phpstan-deprecation-rules": "^1.1||^2.0",
-        "phpstan/phpstan-phpunit": "^1.3||^2.0",
-        "spatie/laravel-ray": "^1.35"
+        "heyosseus/phpstan-sloppy": "^1.1",
+        "heyosseus/sloppy": "^1.8.4",
+        "larastan/larastan": "^3.15",
+        "laravel/pint": "^1.32.3",
+        "nunomaduro/phpinsights": "^2.15.1",
+        "orchestra/testbench": "^10.0|^11.3",
+        "pestphp/pest": "^5.3",
+        "pestphp/pest-plugin-arch": "^5.0",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-livewire": "^5.0",
+        "pestphp/pest-plugin-phpstan": "^5.2",
+        "projektgopher/whisky": "^0.7.4",
+        "rector/rector": "^2.9.2"
     },
     "autoload": {
         "psr-4": {
@@ -45,28 +53,42 @@
             "Atendwa\\FilamentWorkspaceAvatars\\Tests\\": "tests/"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Atendwa\\FilamentWorkspaceAvatars\\Providers\\WorkspaceAvatarsServiceProvider"
+            ]
+        }
+    },
     "scripts": {
-        "post-autoload-dump": "@composer run prepare",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "analyse": "vendor/bin/phpstan analyse",
-        "test": "vendor/bin/pest",
-        "test-coverage": "vendor/bin/pest --coverage",
-        "format": "vendor/bin/pint"
+        "test": "pest",
+        "test:coverage": "@php -d pcov.directory=src vendor/bin/pest --coverage --min=95",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint --parallel",
+        "quality": [
+            "pint --parallel --test",
+            "rector --dry-run --no-diffs",
+            "sloppy ci --fail-on=high",
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "policy": {
+            "cooldown": {
+                "period": "24 hours",
+                "ignore": [
+                    "atendwa/*"
+                ]
+            }
         }
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Atendwa\\FilamentWorkspaceAvatars\\WorkspaceAvatarServiceProvider"
-            ]
-        }
-    },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }

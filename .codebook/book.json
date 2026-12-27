@@ -1,0 +1,36 @@
+{
+  "title": "Filament Workspace Avatars",
+  "slug": "filament-workspace-avatars",
+  "mode": "documentation",
+  "type": "package",
+  "public": true,
+  "summary": "How a photo gets from Google to a panel, and what to know before you change that.",
+  "color": "blue",
+  "source": [
+    "src",
+    "config",
+    "tests",
+    "composer.json",
+    "README.md"
+  ],
+  "reader_knows": [
+    "laravel",
+    "filament"
+  ],
+  "parts": [
+    {
+      "title": "Start here",
+      "chapters": [
+        "what-it-is",
+        "the-photo"
+      ]
+    },
+    {
+      "title": "Before you change something",
+      "chapters": [
+        "traps",
+        "releasing"
+      ]
+    }
+  ]
+}
