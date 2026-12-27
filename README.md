@@ -1,84 +1,130 @@
-# This is my package filament-workspace-avatars
+# atendwa/filament-workspace-avatars
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/atendwa/filament-workspace-avatars.svg?style=flat-square)](https://packagist.org/packages/atendwa/filament-workspace-avatars)
-[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/atendwa/filament-workspace-avatars/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/atendwa/filament-workspace-avatars/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/atendwa/filament-workspace-avatars/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/atendwa/filament-workspace-avatars/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/atendwa/filament-workspace-avatars.svg?style=flat-square)](https://packagist.org/packages/atendwa/filament-workspace-avatars)
+[![PHP](https://img.shields.io/packagist/dependency-v/atendwa/filament-workspace-avatars/php?label=php&color=777BB4)](https://packagist.org/packages/atendwa/filament-workspace-avatars)
+[![Laravel](https://img.shields.io/packagist/dependency-v/atendwa/filament-workspace-avatars/illuminate%2Fsupport?label=laravel&color=FF2D20)](https://packagist.org/packages/atendwa/filament-workspace-avatars)
+[![Filament](https://img.shields.io/badge/filament-%5E5-FDAE4B)](https://filamentphp.com)
+[![Release](https://img.shields.io/packagist/v/atendwa/filament-workspace-avatars?label=release&color=007EC6)](https://packagist.org/packages/atendwa/filament-workspace-avatars)
+[![License](https://img.shields.io/packagist/l/atendwa/filament-workspace-avatars?label=license&color=97CA00)](https://github.com/atendwa/filament-workspace-avatars/blob/develop/LICENSE.md)
+[![Tests](https://github.com/atendwa/filament-workspace-avatars/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/atendwa/filament-workspace-avatars/actions/workflows/tests.yml)
+[![Quality](https://github.com/atendwa/filament-workspace-avatars/actions/workflows/quality.yml/badge.svg?branch=develop)](https://github.com/atendwa/filament-workspace-avatars/actions/workflows/quality.yml)
 
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
+Shows the Google Workspace photo of each user in your Filament panel, without slowing down the page.
 
-## Support us
+The page never waits for Google: the browser loads each photo from your panel, which asks Google once a day. Users without a photo get initials.
 
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/filament-workspace-avatars.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/filament-workspace-avatars)
+## Requirements
 
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+- PHP 8.3 or newer
+- Laravel 12.20 or newer, or 13
+- Filament 5
+- A Google Workspace, and an administrator of it for the setup
 
 ## Installation
-
-You can install the package via composer:
 
 ```bash
 composer require atendwa/filament-workspace-avatars
 ```
 
-You can publish and run the migrations with:
-
-```bash
-php artisan vendor:publish --tag="filament-workspace-avatars-migrations"
-php artisan migrate
-```
-
-You can publish the config file with:
-
-```bash
-php artisan vendor:publish --tag="filament-workspace-avatars-config"
-```
-
-This is the contents of the published config file:
-
 ```php
-return [
-];
+use Atendwa\FilamentWorkspaceAvatars\WorkspaceAvatarsPlugin;
+
+$panel->plugin(WorkspaceAvatarsPlugin::make());
 ```
 
-Optionally, you can publish the views using
+### At Google
+
+1. In the [Google Cloud console](https://console.cloud.google.com), choose or create a project, and turn on the **Admin SDK API**.
+2. Create a **service account** in that project, and a JSON key for it.
+3. In the [Admin console](https://admin.google.com), go to **Security → Access and data control → API controls → Domain-wide delegation**. Add the client ID of the
+   service account, with this scope only: `https://www.googleapis.com/auth/admin.directory.user.readonly`
+4. Put these in your `.env`, the last two from the JSON key:
+
+```dotenv
+GOOGLE_ADMIN_EMAIL=an-administrator@example.com
+GOOGLE_CLIENT_EMAIL=avatars@my-project.iam.gserviceaccount.com
+GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+`GOOGLE_ADMIN_EMAIL` is a user who may read the users of your Workspace. The package reads in their name.
+
+Check it:
 
 ```bash
-php artisan vendor:publish --tag="filament-workspace-avatars-views"
+php artisan workspace-avatars:check ann@example.com
 ```
+
+It says what is wrong if Google refuses. It can take some time before Google accepts a new delegation.
 
 ## Usage
 
+There is nothing else to do. Every place where Filament shows a user gets the photo, by the email address of the user.
+
+A user model with its own `getFilamentAvatarUrl()` comes first, for example for uploaded photos. Return `null` there to get the Workspace photo.
+
+### Users without a photo
+
+They get the avatar the panel had before: Filament's initials, or your own provider. Set your own before the plugin, or name it:
+
 ```php
-$filamentWorkspaceAvatars = new Atendwa\FilamentWorkspaceAvatars();
-echo $filamentWorkspaceAvatars->echoPhrase('Hello, Atendwa!');
+WorkspaceAvatarsPlugin::make()->fallback(LocalInitials::class);
 ```
+
+### Which users
+
+Only addresses at the domain of `GOOGLE_ADMIN_EMAIL` are sent to Google. With more domains, name them all:
+
+```dotenv
+WORKSPACE_AVATARS_DOMAINS=example.com,students.example.com
+```
+
+### A new photo
+
+It shows within a day. `php artisan workspace-avatars:check ann@example.com` shows it sooner, and so does:
+
+```php
+app(\Atendwa\FilamentWorkspaceAvatars\WorkspaceAvatars::class)->forget('ann@example.com');
+```
+
+A browser keeps a photo for an hour.
+
+## Configuration
+
+| Environment | Default | Meaning |
+|---|---|---|
+| `GOOGLE_ADMIN_EMAIL`, `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` | | the access to Google; without one of them, everybody gets initials |
+| `WORKSPACE_AVATARS_DOMAINS` | domain of the administrator | domains to ask Google about, with commas between them |
+| `WORKSPACE_AVATARS_EMAIL_ATTRIBUTE` | `email` | attribute with the Workspace address |
+| `WORKSPACE_AVATARS_CACHE_STORE` | your default store | where photos are cached |
+| `WORKSPACE_AVATARS_CACHE_HOURS` | `24` | how long |
+| `WORKSPACE_AVATARS_TIMEOUT` | `5` | seconds to wait for Google |
+
+`php artisan vendor:publish --tag=workspace-avatars-config` publishes the config.
+
+## Limits
+
+- Google gives photos of 96 by 96 pixels.
+- A photo is only shown to users who are signed in to the panel.
+- After a failure, Google is asked again five minutes later for that user. The reason is reported to your log.
+- The first view of a page with many new users asks Google once for each of them, a few at a time.
+
+## Upgrading from 1.x
+
+Remove the trait `UsesWorkspaceAvatar`, the interface `HasWorkspaceAvatar` and the published `config/workspace-avatar.php`, and add the plugin to your panel. Of the
+`GOOGLE_*` settings, only the three above are still used.
 
 ## Testing
 
 ```bash
-composer test
+composer install
+composer quality
 ```
+
+How it works inside is in the [Codebook](https://github.com/atendwa/filament-workspace-avatars/tree/develop/.codebook/chapters).
 
 ## Changelog
 
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [atendwa](https://github.com/atendwa)
-- [All Contributors](../../contributors)
+See [CHANGELOG.md](https://github.com/atendwa/filament-workspace-avatars/blob/develop/CHANGELOG.md).
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+MIT. See [LICENSE.md](https://github.com/atendwa/filament-workspace-avatars/blob/develop/LICENSE.md).

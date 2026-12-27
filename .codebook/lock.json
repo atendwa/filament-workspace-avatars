@@ -1,0 +1,30 @@
+{
+  "the-photo": {
+    "src/Support/GoogleDirectory.php#GoogleDirectory.assertion": {
+      "hash": "bcf178f2cfffe8ac",
+      "code": "    /**\n     * @throws JsonException\n     * @throws WorkspaceError\n     */\n    private function assertion(): string\n    {\n        $now = now()->getTimestamp();\n\n        $content = $this->encode(['alg' => 'RS256', 'typ' => 'JWT']) . '.' . $this->encode([\n            'iss' => $this->setting('client_email'),\n            'sub' => $this->setting('admin_email'),\n            'scope' => self::SCOPE,\n            'aud' => self::TOKEN_URL,\n            'iat' => $now,\n            'exp' => $now + self::TOKEN_SECONDS,\n        ]);\n\n        $key = openssl_pkey_get_private(str_replace('\\n', \"\\n\", $this->setting('private_key')));\n\n        throw_if($key === false, WorkspaceError::unreadableKey());\n\n        $signature = '';\n        openssl_sign($content, $signature, $key, OPENSSL_ALGO_SHA256);\n\n        return $content . '.' . $this->base64(is_string($signature) ? $signature : '');\n    }"
+    },
+    "src/WorkspaceAvatarProvider.php#WorkspaceAvatarProvider.get": {
+      "hash": "5847695672d9e435",
+      "code": "    public function get(Model|Authenticatable $record): string\n    {\n        $panel = Filament::getCurrentOrDefaultPanel();\n        $plugin = WorkspaceAvatarsPlugin::on($panel);\n\n        if (! $panel instanceof Panel || ! $plugin instanceof WorkspaceAvatarsPlugin) {\n            return $this->initials->get($record);\n        }\n\n        $fallback = $plugin->fallbackFor($record);\n        $token = rescue(fn (): ?string => $this->avatars->token($this->email($record), $fallback));\n\n        return $token === null ? $fallback : $panel->route(WorkspaceAvatarsPlugin::ROUTE, ['photo' => $token]);\n    }"
+    },
+    "src/WorkspaceAvatars.php#WorkspaceAvatars.photo": {
+      "hash": "63eae421c961bc96",
+      "code": "    /**\n     * @throws InvalidArgumentException\n     * @throws WorkspaceError\n     */\n    public function photo(string $email): ?Photo\n    {\n        $stored = $this->cache->get($this->key('photo', $email));\n\n        if (is_string($stored)) {\n            return Photo::fromBytes((string) base64_decode($stored, strict: true));\n        }\n\n        if ($this->cache->get($this->key('token', $email)) === false) {\n            return null;\n        }\n\n        try {\n            $photo = $this->google->photo($email);\n        } catch (Throwable $exception) {\n            report($exception);\n            $this->cache->put($this->key('token', $email), false, self::SECONDS_AFTER_FAILURE);\n\n            return null;\n        }\n\n        $photo instanceof Photo\n            ? $this->cache->put($this->key('photo', $email), base64_encode($photo->bytes), $this->seconds())\n            : $this->cache->put($this->key('token', $email), false, $this->seconds());\n\n        return $photo;\n    }"
+    }
+  },
+  "traps": {
+    "src/Support/Photo.php#Photo.fromBytes": {
+      "hash": "bfb90eb8276f2a24",
+      "code": "    /**\n     * @throws WorkspaceError\n     */\n    public static function fromBytes(string $bytes): self\n    {\n        $type = (string) (new finfo(FILEINFO_MIME_TYPE))->buffer($bytes);\n\n        throw_if(! in_array($type, self::TYPES, true), WorkspaceError::unknownImage());\n\n        return new self($bytes, $type);\n    }"
+    },
+    "src/Support/Photo.php#Photo.fromGoogle": {
+      "hash": "0acf22954ce493d9",
+      "code": "    /**\n     * @throws WorkspaceError\n     */\n    public static function fromGoogle(string $data): self\n    {\n        return self::fromBytes(base64_decode(mb_rtrim(strtr($data, '-_', '+/'), '*.='), strict: false));\n    }"
+    },
+    "src/WorkspaceAvatars.php#WorkspaceAvatars.email": {
+      "hash": "f0a6c31041453985",
+      "code": "    public function email(string $token): ?string\n    {\n        try {\n            $content = $this->encrypter->decryptString(strtr($token, '-_', '+/'));\n        } catch (DecryptException) {\n            return null;\n        }\n\n        return str_starts_with($content, self::PURPOSE) ? Str::after($content, self::PURPOSE) : null;\n    }"
+    }
+  }
+}
