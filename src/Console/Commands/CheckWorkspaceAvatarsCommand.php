@@ -6,6 +6,7 @@ namespace Atendwa\FilamentWorkspaceAvatars\Console\Commands;
 
 use Atendwa\FilamentWorkspaceAvatars\Support\GoogleDirectory;
 use Atendwa\FilamentWorkspaceAvatars\Support\Photo;
+use Atendwa\FilamentWorkspaceAvatars\Support\WorkspaceDomains;
 use Atendwa\FilamentWorkspaceAvatars\WorkspaceAvatars;
 use Illuminate\Console\Command;
 use Throwable;
@@ -33,7 +34,7 @@ final class CheckWorkspaceAvatarsCommand extends Command
 
         $this->components->info($photo instanceof Photo ? "Found the photo of {$email}." : "Google answers, but {$email} has no photo or does not exist.");
 
-        if (! $avatars->covers($email)) {
+        if (! WorkspaceDomains::cover($email)) {
             $this->components->warn('This domain is not in WORKSPACE_AVATARS_DOMAINS, so the panel does not ask for this photo.');
         }
 

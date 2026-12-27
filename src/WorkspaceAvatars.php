@@ -8,6 +8,7 @@ use Atendwa\FilamentWorkspaceAvatars\Exceptions\WorkspaceError;
 use Atendwa\FilamentWorkspaceAvatars\Support\AvatarCache;
 use Atendwa\FilamentWorkspaceAvatars\Support\GoogleDirectory;
 use Atendwa\FilamentWorkspaceAvatars\Support\Photo;
+use Atendwa\FilamentWorkspaceAvatars\Support\WorkspaceDomains;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ final readonly class WorkspaceAvatars
     {
         $email = Str::lower(Str::trim($email));
 
-        if (! $this->covers($email) || ! $this->google->isConfigured()) {
+        if (! WorkspaceDomains::cover($email) || ! $this->google->isConfigured()) {
             return null;
         }
 
@@ -109,22 +110,6 @@ final readonly class WorkspaceAvatars
         $email = Str::lower(Str::trim($email));
 
         collect(['token', 'photo', 'fallback'])->each(fn (string $kind) => $this->cache->forget($this->key($kind, $email)));
-    }
-
-    public function covers(string $email): bool
-    {
-        $domains = config()->array('workspace-avatars.domains') ?: [$this->adminDomain()];
-
-        return str_contains($email, '@') && collect($domains)->contains(
-            fn (mixed $domain): bool => is_string($domain) && Str::lower(Str::trim($domain)) === Str::afterLast($email, '@'),
-        );
-    }
-
-    private function adminDomain(): string
-    {
-        $email = config('workspace-avatars.admin_email');
-
-        return is_string($email) ? Str::afterLast($email, '@') : '';
     }
 
     private function key(string $kind, string $email): string

@@ -25,9 +25,15 @@ final readonly class WorkspaceAvatarProvider implements AvatarProvider
         }
 
         $fallback = $plugin->fallbackFor($record);
-        $email = $record->{config()->string('workspace-avatars.email_attribute')} ?? null;
-        $token = is_string($email) ? rescue(fn (): ?string => $this->avatars->token($email, $fallback)) : null;
+        $token = rescue(fn (): ?string => $this->avatars->token($this->email($record), $fallback));
 
         return $token === null ? $fallback : $panel->route(WorkspaceAvatarsPlugin::ROUTE, ['photo' => $token]);
+    }
+
+    private function email(Model|Authenticatable $record): string
+    {
+        $email = $record->{config()->string('workspace-avatars.email_attribute')} ?? null;
+
+        return is_string($email) ? $email : '';
     }
 }
