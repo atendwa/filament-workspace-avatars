@@ -47,7 +47,7 @@ function fakeGoogle(PromiseInterface|ResponseSequence|Closure|null $photo = null
     ]);
 }
 
-function avatarUrl(string $email = 'ann@strathmore.test'): string
+function avatarUrl(string $email = 'ann@example.test'): string
 {
     return Filament::getUserAvatarUrl(User::query()->make(['name' => 'Ann Bee', 'email' => $email]));
 }
