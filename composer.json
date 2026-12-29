@@ -12,6 +12,10 @@
         "profile-photo"
     ],
     "homepage": "https://github.com/atendwa/filament-workspace-avatars",
+    "support": {
+        "issues": "https://github.com/atendwa/filament-workspace-avatars/issues",
+        "source": "https://github.com/atendwa/filament-workspace-avatars"
+    },
     "license": "MIT",
     "authors": [
         {
