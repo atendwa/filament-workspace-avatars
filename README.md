@@ -12,6 +12,8 @@ Shows the Google Workspace photo of each user in your Filament panel, without sl
 
 The page never waits for Google: the browser loads each photo from your panel, which asks Google once a day. Users without a photo get initials.
 
+<img class="filament-hidden" src="https://raw.githubusercontent.com/atendwa/filament-workspace-avatars/develop/art/cover.jpg" alt="Workspace Avatars for Filament">
+
 ## Requirements
 
 - PHP 8.3 or newer
